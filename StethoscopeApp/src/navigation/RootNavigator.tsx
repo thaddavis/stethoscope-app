@@ -3,12 +3,14 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import TabNavigator from './TabNavigator';
 import SettingsScreen from '../screens/SettingsScreen';
 import ModuleDetailScreen from '../screens/ModuleDetailScreen';
+import SoundDetailScreen from '../screens/SoundDetailScreen';
 import { Colors } from '../theme/colors';
 
 export type RootStackParamList = {
   Main: undefined;
   Settings: undefined;
   ModuleDetail: { moduleId: string };
+  SoundDetail: { soundId: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -48,6 +50,11 @@ export default function RootNavigator() {
             .join(' '),
           ...sharedHeaderOptions,
         })}
+      />
+      <Stack.Screen
+        name="SoundDetail"
+        component={SoundDetailScreen}
+        options={{ title: 'Sound Detail', ...sharedHeaderOptions }}
       />
     </Stack.Navigator>
   );
