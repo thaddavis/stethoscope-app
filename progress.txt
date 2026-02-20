@@ -100,3 +100,17 @@ Started: Thu Feb 19 20:23:46 EST 2026
   - durationRef.current must be used (not durationMs state) inside async seek handler to avoid stale closure
   - Manual browser verification not performed (no dev-browser MCP configured in this session)
 ---
+
+## 2026-02-19 - US-006
+- Added 5 new heart sounds to the seed data: S4 Gallop, Aortic Regurgitation Murmur, Mitral Valve Prolapse Click, Pericardial Friction Rub, Innocent/Flow Murmur
+- Each sound includes: timing in cardiac cycle, character description, best auscultation location, radiation pattern (where applicable), associated conditions
+- All 9 heart sounds (4 existing + 5 new) are now in the Listen tab Heart filter
+- Created 5 placeholder .mp3 files in assets/audio/
+- Added 5 new static require() entries in audioAssets.ts
+- Typecheck and lint both pass with zero errors
+- Files changed: StethoscopeApp/src/data/sounds.ts, StethoscopeApp/src/data/audioAssets.ts, StethoscopeApp/assets/audio/heart-s4-gallop.mp3, StethoscopeApp/assets/audio/heart-aortic-regurgitation.mp3, StethoscopeApp/assets/audio/heart-mitral-valve-prolapse.mp3, StethoscopeApp/assets/audio/heart-pericardial-friction-rub.mp3, StethoscopeApp/assets/audio/heart-innocent-murmur.mp3
+- **Learnings for future iterations:**
+  - When adding new sounds, update BOTH sounds.ts AND audioAssets.ts — the static require() map must match every audioFile referenced in sounds.ts
+  - The pattern for new sound content stories: add entries to sounds.ts, add require() entries to audioAssets.ts, create placeholder .mp3 files
+  - Clinical descriptions embed timing, character, location, and radiation in a single description string (no separate fields needed in the Sound type)
+---
