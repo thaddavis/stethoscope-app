@@ -143,3 +143,24 @@ Started: Thu Feb 19 20:23:46 EST 2026
   - AV fistula thrill is continuous (systolic AND diastolic) — distinguishes it from bruits which are only systolic; important clinical distinction to capture in description
   - When acceptance criteria lists N sounds but some already exist, only add the missing ones; verify completeness by comparing existing IDs to acceptance criteria list
 ---
+
+## 2026-02-19 - US-009
+- Implemented full Quiz tab with beginner difficulty mode — difficulty selection, 10-question quiz session, immediate feedback, and score summary
+- Replaced placeholder QuizScreen.tsx with three logical sections: SelectionScreen (sub-component), SummaryScreen (sub-component), and main QuizScreen with quiz phase logic
+- Difficulty selection: Beginner (enabled, tappable), Intermediate (disabled), Advanced (disabled) — all shown on same screen with visual differentiation
+- Beginner quiz: 10 random sounds from full sounds array (Fisher-Yates shuffle + slice), 4 category option cards (Heart/Lung/Bowel/Vascular) in 2×2 grid
+- Audio: expo-av loads and auto-plays each sound when question changes; play/pause toggle + replay button; gracefully handles placeholder audio errors
+- Feedback: after selecting an option, correct answer shown in green, wrong selection in red, dimmed others; explanation card shows sound name + full description
+- Summary screen: correct/incorrect/accuracy counts; grade label (Excellent/Good/Keep practicing/Needs work); Try Again and Back to Selection buttons
+- All state managed in QuizScreen (no new navigation routes needed)
+- Typecheck and lint both pass with zero errors
+- Files changed: StethoscopeApp/src/screens/QuizScreen.tsx (rewritten)
+- **Learnings for future iterations:**
+  - Quiz state machine uses a `phase` discriminant ('selection' | 'quiz' | 'summary') — add 'quiz' sub-phases (per difficulty) by extending this pattern
+  - Audio ref pattern: `useRef<Audio.Sound | null>(null)` — unload in the cleanup function of the useEffect that loads audio AND in the unmount cleanup; always check `mounted` flag after async operations
+  - The `shouldPlay: true` option in `Audio.Sound.createAsync()` auto-starts playback immediately after loading
+  - `setOnPlaybackStatusUpdate` fires for both `isPlaying` and `didJustFinish` — use `didJustFinish` to reset to 'ready' state rather than 'paused' for UX clarity
+  - Option cards use a 2×2 flexWrap grid (`flexDirection: 'row'`, `flexWrap: 'wrap'`, `width: '47%'`) — clean 2-column layout without FlatList overhead
+  - Sub-components (SelectionScreen, SummaryScreen) defined in the same file avoid new file creation and keep quiz logic co-located
+  - Manual browser verification not performed (no dev-browser MCP configured in this session)
+---
