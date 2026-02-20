@@ -114,3 +114,18 @@ Started: Thu Feb 19 20:23:46 EST 2026
   - The pattern for new sound content stories: add entries to sounds.ts, add require() entries to audioAssets.ts, create placeholder .mp3 files
   - Clinical descriptions embed timing, character, location, and radiation in a single description string (no separate fields needed in the Sound type)
 ---
+
+## 2026-02-19 - US-007
+- Added 5 new lung sounds to sounds.ts: Bronchial Breath Sounds, Coarse Crackles, Rhonchi, Pleural Friction Rub, Diminished/Absent Breath Sounds
+- Updated descriptions for 2 existing lung sounds (Normal Vesicular, Stridor) to include phase of respiration and associated conditions
+- Each new sound includes: phase of respiration (inspiratory/expiratory/both), character description, common associated conditions, auscultation location
+- Now 9 total lung sounds covering all acceptance criteria entries
+- Added 5 new static require() entries in audioAssets.ts
+- Created 5 placeholder .mp3 files in assets/audio/
+- Typecheck and lint both pass with zero errors
+- Files changed: StethoscopeApp/src/data/sounds.ts, StethoscopeApp/src/data/audioAssets.ts, StethoscopeApp/assets/audio/lung-bronchial.mp3, StethoscopeApp/assets/audio/lung-crackles-coarse.mp3, StethoscopeApp/assets/audio/lung-rhonchi.mp3, StethoscopeApp/assets/audio/lung-pleural-friction-rub.mp3, StethoscopeApp/assets/audio/lung-diminished-absent.mp3
+- **Learnings for future iterations:**
+  - Same pattern as US-006: add entries to sounds.ts, add require() entries to audioAssets.ts, create placeholder .mp3 files
+  - Respiratory phase information (inspiratory/expiratory/both) and clearing with cough behaviour are key differentiators embedded in description
+  - Bronchial breath sounds are normal over trachea/bronchi but abnormal peripherally — isNormal: true covers the normal presentation
+---
