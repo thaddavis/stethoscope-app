@@ -80,3 +80,23 @@ Started: Thu Feb 19 20:23:46 EST 2026
   - SoundDetailScreen receives soundId param; use getSoundById() from src/data/sounds to look up full Sound object
   - Manual browser verification not performed (no dev-browser MCP configured in this session)
 ---
+
+## 2026-02-19 - US-005
+- Implemented full SoundDetailScreen replacing the placeholder with a complete audio player and info layout
+- Installed expo-av (~14.0.7 via `npx expo install expo-av`) for Audio playback
+- Created src/data/audioAssets.ts — static Record<string, number> mapping all 16 audio filenames to require() calls (Metro requires static paths)
+- SoundDetailScreen shows: category/difficulty/normal badges, sound name, subcategory, audio player card, Description, Body Placement, Recommended Chest Piece, Clinical Significance sections
+- Audio player: progress track (touch-to-seek via onResponderGrant/Move), formatted time labels, play/pause button coloured by category, loading/error status text
+- Progress bar uses percentage string width (`${progress * 100}%`) for the fill; barWidthRef captures layout width via onLayout for seek calculation
+- Clinical significance text derived programmatically from isNormal + category + subcategory (no separate field in Sound model needed)
+- Placeholder .mp3 files raise an error in expo-av (empty files) — caught silently, UI shows "Audio unavailable — placeholder file"
+- Typecheck and lint both pass with zero errors
+- Files changed: StethoscopeApp/src/screens/SoundDetailScreen.tsx, StethoscopeApp/src/data/audioAssets.ts (new), StethoscopeApp/package.json, StethoscopeApp/package-lock.json
+- **Learnings for future iterations:**
+  - Metro bundler requires static require() paths — create an audioAssets.ts lookup table rather than dynamic require(sound.audioFile)
+  - expo-av Audio.Sound.createAsync() throws for empty/invalid .mp3 files — wrap in try/catch and show a status message
+  - Touch-to-seek: use onStartShouldSetResponder/onMoveShouldSetResponder on the track View + barWidthRef (updated via onLayout) for the ratio calculation
+  - Percentage string widths (e.g. '50%') work for View width in React Native 0.81 — useful for progress fill without measuring pixels
+  - durationRef.current must be used (not durationMs state) inside async seek handler to avoid stale closure
+  - Manual browser verification not performed (no dev-browser MCP configured in this session)
+---
