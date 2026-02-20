@@ -120,18 +120,31 @@ export const sounds: Sound[] = [
     isNormal: true,
   },
 
-  // LUNG SOUNDS (4 entries)
+  // LUNG SOUNDS (9 entries)
   {
     id: 'lung-vesicular-normal',
     name: 'Normal Vesicular Breath Sounds',
     category: 'lung',
     subcategory: 'Normal Breath Sounds',
     description:
-      'Soft, low-pitched sounds heard over most of the lung fields. Inspiration is longer and louder than expiration. The normal sound of air moving through peripheral airways.',
+      'Soft, low-pitched sounds heard over most of the lung fields. Inspiration is longer and louder than expiration (inspiration:expiration ratio ~3:1). The normal sound of air moving through peripheral airways. Present throughout inspiration and the first third of expiration.',
     audioFile: 'lung-vesicular-normal.mp3',
-    bodyPlacement: 'Posterior lung fields bilaterally',
+    bodyPlacement: 'Posterior lung fields bilaterally, mid-axillary lines',
     chestPiece: 'diaphragm',
     difficulty: 'beginner',
+    isNormal: true,
+  },
+  {
+    id: 'lung-bronchial',
+    name: 'Bronchial Breath Sounds',
+    category: 'lung',
+    subcategory: 'Normal Breath Sounds',
+    description:
+      'Loud, high-pitched, tubular sounds with a hollow, blowing quality. Expiration is longer and louder than inspiration (ratio reversed from vesicular). A gap may be heard between inspiration and expiration. Normal when auscultated over the trachea and large bronchi; abnormal (indicating consolidation or atelectasis) when heard over peripheral lung fields. Phase: both inspiratory and expiratory. Associated conditions when heard peripherally: lobar pneumonia, pulmonary consolidation.',
+    audioFile: 'lung-bronchial.mp3',
+    bodyPlacement: 'Trachea and sternum (normally); peripheral if consolidation present',
+    chestPiece: 'diaphragm',
+    difficulty: 'intermediate',
     isNormal: true,
   },
   {
@@ -140,9 +153,22 @@ export const sounds: Sound[] = [
     category: 'lung',
     subcategory: 'Adventitious Sounds',
     description:
-      'Soft, high-pitched discontinuous sounds (like rubbing hair near the ear) heard in late inspiration. Associated with pulmonary fibrosis, early pulmonary edema, and early pneumonia.',
+      'Soft, high-pitched discontinuous sounds (like rubbing hair near the ear) heard in late inspiration. Phase: predominantly late inspiratory. Character: brief, high-pitched popping or crackling. Do not clear with coughing. Associated with pulmonary fibrosis, early pulmonary edema, and early pneumonia.',
     audioFile: 'lung-crackles-fine.mp3',
     bodyPlacement: 'Posterior lung bases bilaterally',
+    chestPiece: 'diaphragm',
+    difficulty: 'intermediate',
+    isNormal: false,
+  },
+  {
+    id: 'lung-crackles-coarse',
+    name: 'Coarse Crackles',
+    category: 'lung',
+    subcategory: 'Adventitious Sounds',
+    description:
+      'Loud, low-pitched, bubbly or gurgling discontinuous sounds. Phase: early to mid inspiratory, sometimes expiratory as well. Character: coarser and lower-pitched than fine crackles; described as a bubbling or wet crackling. May partially clear with coughing, unlike fine crackles. Associated conditions: COPD exacerbation, bronchiectasis, severe pulmonary edema, resolving pneumonia.',
+    audioFile: 'lung-crackles-coarse.mp3',
+    bodyPlacement: 'Anterior and posterior lung fields bilaterally',
     chestPiece: 'diaphragm',
     difficulty: 'intermediate',
     isNormal: false,
@@ -153,11 +179,24 @@ export const sounds: Sound[] = [
     category: 'lung',
     subcategory: 'Adventitious Sounds',
     description:
-      'High-pitched, continuous musical sounds heard predominantly on expiration. Caused by narrowed or obstructed airways. Associated with asthma, COPD, and bronchospasm.',
+      'High-pitched, continuous musical sounds. Phase: predominantly expiratory, but may be inspiratory and expiratory in severe obstruction. Character: a high-pitched whistling or squeaking tone caused by air forced through narrowed airways. Do not clear with coughing. Associated conditions: asthma, COPD, anaphylaxis, bronchospasm, foreign body.',
     audioFile: 'lung-wheezes.mp3',
     bodyPlacement: 'Anterior and posterior lung fields bilaterally',
     chestPiece: 'diaphragm',
     difficulty: 'beginner',
+    isNormal: false,
+  },
+  {
+    id: 'lung-rhonchi',
+    name: 'Rhonchi',
+    category: 'lung',
+    subcategory: 'Adventitious Sounds',
+    description:
+      'Low-pitched, continuous snoring or gurgling sounds caused by secretions or obstruction in the large airways. Phase: predominantly expiratory but can occur in inspiration. Character: low-pitched rumbling or snoring quality, distinct from high-pitched wheezes. Often partially or fully clear with coughing — a key distinguishing feature. Associated conditions: chronic bronchitis, COPD, mucus plugging, aspiration.',
+    audioFile: 'lung-rhonchi.mp3',
+    bodyPlacement: 'Anterior chest over large airways; posterior lower lobes',
+    chestPiece: 'diaphragm',
+    difficulty: 'intermediate',
     isNormal: false,
   },
   {
@@ -166,11 +205,37 @@ export const sounds: Sound[] = [
     category: 'lung',
     subcategory: 'Adventitious Sounds',
     description:
-      'A high-pitched, harsh inspiratory sound caused by upper airway obstruction. A medical emergency sign indicating critical narrowing of the trachea or larynx.',
+      'A high-pitched, harsh inspiratory sound caused by upper airway obstruction. Phase: predominantly inspiratory (extrathoracic obstruction). Character: monophonic, loud, heard without a stethoscope. A medical emergency sign indicating critical narrowing of the trachea or larynx. Associated conditions: croup, epiglottitis, foreign body aspiration, post-extubation laryngeal edema, anaphylaxis.',
     audioFile: 'lung-stridor.mp3',
-    bodyPlacement: 'Neck and upper anterior chest',
+    bodyPlacement: 'Neck and upper anterior chest over trachea',
     chestPiece: 'diaphragm',
     difficulty: 'beginner',
+    isNormal: false,
+  },
+  {
+    id: 'lung-pleural-friction-rub',
+    name: 'Pleural Friction Rub',
+    category: 'lung',
+    subcategory: 'Adventitious Sounds',
+    description:
+      'A coarse, grating, or creaking sound like leather rubbing against leather. Phase: both inspiratory and expiratory, with a biphasic quality. Character: superficial and localized; does not clear with coughing; may decrease when breath is held. Caused by inflamed visceral and parietal pleural surfaces rubbing together. Associated conditions: pleuritis, pleurisy, pneumonia with pleural involvement, pulmonary infarction, autoimmune disease.',
+    audioFile: 'lung-pleural-friction-rub.mp3',
+    bodyPlacement: 'Lateral chest wall, often at the lower lung lobes',
+    chestPiece: 'diaphragm',
+    difficulty: 'advanced',
+    isNormal: false,
+  },
+  {
+    id: 'lung-diminished-absent',
+    name: 'Diminished/Absent Breath Sounds',
+    category: 'lung',
+    subcategory: 'Abnormal Breath Sounds',
+    description:
+      'Significantly reduced or completely absent breath sounds over a lung region. Phase: both inspiratory and expiratory components are decreased. Character: sounds seem distant, muffled, or entirely absent in affected areas. Compare symmetry between sides. Associated conditions: pleural effusion, pneumothorax, severe COPD/emphysema, massive consolidation, lobar collapse, hemothorax, obesity, or poor respiratory effort.',
+    audioFile: 'lung-diminished-absent.mp3',
+    bodyPlacement: 'Affected region (unilateral for effusion/pneumothorax; bilateral for COPD)',
+    chestPiece: 'diaphragm',
+    difficulty: 'intermediate',
     isNormal: false,
   },
 
