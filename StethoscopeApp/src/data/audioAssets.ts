@@ -27,6 +27,7 @@ const AUDIO_ASSETS: Record<string, number> = {
   'vascular-carotid-bruit.mp3': require('../../assets/audio/vascular-carotid-bruit.mp3'),
   'vascular-renal-bruit.mp3': require('../../assets/audio/vascular-renal-bruit.mp3'),
   'vascular-femoral-bruit.mp3': require('../../assets/audio/vascular-femoral-bruit.mp3'),
+  'vascular-av-fistula.mp3': require('../../assets/audio/vascular-av-fistula.mp3'),
 };
 
 export default AUDIO_ASSETS;
