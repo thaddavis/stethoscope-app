@@ -29,3 +29,17 @@ Started: Thu Feb 19 20:23:46 EST 2026
   - Header settings button uses useNavigation<NativeStackNavigationProp<RootStackParamList>>() to navigate to Settings
   - Tab icons use emoji Text components (no icon library needed for scaffold)
 ---
+
+## 2026-02-19 - US-002
+- Created TypeScript Sound interface and supporting types (SoundCategory, ChestPiece, Difficulty) in src/data/types.ts
+- Created seed data file src/data/sounds.ts with 16 sounds (4 per category: heart, lung, bowel, vascular)
+- Added helper functions getSoundsByCategory() and getSoundById() for importing filtered data
+- Created 16 placeholder .mp3 files in assets/audio/ (one per seed entry)
+- Typecheck and lint both pass with zero errors
+- Files changed: StethoscopeApp/src/data/types.ts, StethoscopeApp/src/data/sounds.ts, StethoscopeApp/assets/audio/*.mp3 (16 files)
+- **Learnings for future iterations:**
+  - Data files live in src/data/ — types in types.ts, seed data in sounds.ts
+  - Import Sound type from src/data/types, import sounds array from src/data/sounds
+  - Audio file paths in seed data are bare filenames (e.g. 'heart-s1-s2-normal.mp3'); when using expo-av require() the file from assets/audio/
+  - All 16 audio placeholder files are empty — real audio needed for production
+---

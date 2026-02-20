@@ -32,7 +32,7 @@
         "Typecheck passes"
       ],
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "notes": "Audio files can be placeholder .mp3 files for now. Use a central sounds.ts or similar data file."
     },
     {
