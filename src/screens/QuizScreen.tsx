@@ -43,6 +43,21 @@ const CATEGORY_EMOJI: Record<SoundCategory, string> = {
   vascular: '🩸',
 };
 
+type QuizDifficulty = 'beginner' | 'intermediate' | 'advanced';
+
+type AdvancedOption = {
+  soundId: string;
+  soundName: string;
+  clinicalSignificance: string;
+  nextStep: string;
+};
+
+type QuizQuestion = {
+  sound: Sound;
+  nameOptions: Sound[];
+  advOptions: AdvancedOption[];
+};
+
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -52,8 +67,139 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-function generateQuestions(): Sound[] {
-  return shuffle(sounds).slice(0, QUIZ_LENGTH);
+// ── Clinical data helpers ─────────────────────────────────────────────────────
+
+const CLINICAL_SIGNIFICANCE: Record<string, string> = {
+  'heart-s3-gallop':
+    'Indicates volume overload; associated with heart failure and dilated cardiomyopathy',
+  'heart-s4-gallop':
+    'Indicates stiff, non-compliant ventricle; associated with hypertension and left ventricular hypertrophy',
+  'heart-aortic-stenosis':
+    'Outflow obstruction; can cause syncope, angina, and progressive heart failure',
+  'heart-mitral-regurgitation':
+    'Volume overload from mitral valve backflow; can lead to left atrial enlargement and pulmonary hypertension',
+  'heart-aortic-regurgitation':
+    'Aortic insufficiency causing volume overload; presents with wide pulse pressure and bounding pulses',
+  'heart-mitral-valve-prolapse':
+    'Systolic backflow of blood; usually benign but may progress to significant mitral regurgitation',
+  'heart-pericardial-friction-rub':
+    'Pericardial inflammation causing friction between inflamed layers; requires urgent evaluation',
+  'heart-innocent-murmur':
+    'Benign turbulent flow without structural abnormality; common in children and young athletes',
+  'lung-bronchial':
+    'Tracheal sounds heard peripherally indicate consolidation or pleural effusion',
+  'lung-crackles-fine':
+    'Alveolar fluid or fibrosis; associated with pulmonary edema, interstitial lung disease, or early pneumonia',
+  'lung-crackles-coarse':
+    'Secretions in larger airways; associated with COPD, bronchiectasis, or resolving pneumonia',
+  'lung-wheezes':
+    'Narrowed airway lumen causing turbulent flow; associated with asthma, bronchospasm, or COPD',
+  'lung-rhonchi':
+    'Mucus in large airways obstructing airflow; associated with bronchitis, COPD, or aspiration',
+  'lung-stridor':
+    'Partial upper airway obstruction; may indicate croup, epiglottitis, or foreign body — often urgent',
+  'lung-pleural-friction-rub':
+    'Inflamed pleural surfaces rubbing together; associated with pleuritis, pulmonary embolism, or pneumonia',
+  'lung-diminished-absent':
+    'Absent airflow transmission; associated with pleural effusion, pneumothorax, or consolidation',
+  'bowel-hyperactive':
+    'Increased bowel motility; associated with gastroenteritis, diarrhea, or early mechanical obstruction',
+  'bowel-hypoactive':
+    'Decreased bowel motility; associated with paralytic ileus, post-operative state, or peritonitis',
+  'bowel-obstruction':
+    'Peristalsis against mechanical obstruction creating high-pitched rushes; may require surgical intervention',
+  'vascular-carotid-bruit':
+    'Turbulent flow from carotid artery stenosis; significant risk factor for stroke',
+  'vascular-renal-bruit':
+    'Turbulent flow from renal artery stenosis; consider in patients with resistant hypertension',
+  'vascular-femoral-bruit':
+    'Peripheral arterial disease causing turbulent flow; indicates lower extremity ischemia',
+  'vascular-av-fistula':
+    'Abnormal arteriovenous connection causing continuous turbulent flow; can cause high-output heart failure',
+};
+
+const NEXT_STEPS: Record<string, string> = {
+  'heart-s3-gallop': 'Echocardiogram; BNP level; diuretics if heart failure confirmed',
+  'heart-s4-gallop':
+    'Echocardiogram; evaluate for left ventricular hypertrophy; blood pressure management',
+  'heart-aortic-stenosis':
+    'Echocardiogram; cardiology referral; consider valve replacement when symptomatic',
+  'heart-mitral-regurgitation':
+    'Echocardiogram; cardiology referral; serial monitoring or surgical repair',
+  'heart-aortic-regurgitation':
+    'Echocardiogram; serial monitoring; cardiology referral for surgical timing',
+  'heart-mitral-valve-prolapse':
+    'Echocardiogram; annual monitoring for progressive regurgitation',
+  'heart-pericardial-friction-rub':
+    'Urgent ECG; echocardiogram; inflammatory markers (CRP, ESR); anti-inflammatory treatment',
+  'heart-innocent-murmur': 'Reassure patient; no further workup if clinically benign',
+  'lung-bronchial': 'Chest X-ray; sputum culture; antibiotics for pneumonia; drainage if effusion present',
+  'lung-crackles-fine':
+    'Chest X-ray; BNP; consider echocardiogram for cardiac cause or PFTs for ILD',
+  'lung-crackles-coarse':
+    'Chest X-ray; sputum culture; chest physiotherapy and mucolytics',
+  'lung-wheezes':
+    'Bronchodilator therapy; spirometry; evaluate for asthma or COPD; consider inhaled corticosteroids',
+  'lung-rhonchi': 'Chest physiotherapy; mucolytics; treat underlying infection; encourage coughing',
+  'lung-stridor': 'Immediate airway assessment; ENT or anesthesia evaluation; consider corticosteroids for croup',
+  'lung-pleural-friction-rub':
+    'Chest X-ray; CT chest; treat underlying cause; thoracentesis if effusion present',
+  'lung-diminished-absent':
+    'Urgent chest X-ray; CT chest; needle decompression if tension pneumothorax suspected',
+  'bowel-hyperactive': 'Assess hydration status; stool studies; supportive care; investigate underlying cause',
+  'bowel-hypoactive': 'Bowel rest; NG tube decompression; treat underlying cause; mobilise patient',
+  'bowel-obstruction': 'Urgent plain abdominal X-ray; CT abdomen; surgical consultation',
+  'vascular-carotid-bruit':
+    'Carotid duplex ultrasound; antiplatelet therapy; cardiovascular risk reduction',
+  'vascular-renal-bruit':
+    'Renal artery duplex ultrasound; ACE inhibitor consideration; vascular surgery referral',
+  'vascular-femoral-bruit':
+    'Ankle-brachial index (ABI) measurement; vascular surgery referral; lifestyle modification',
+  'vascular-av-fistula': 'Duplex ultrasound; vascular surgery evaluation; consider closure if symptomatic',
+};
+
+function getClinicalSignificance(sound: Sound): string {
+  if (sound.isNormal) return 'Normal finding — no pathological significance';
+  return (
+    CLINICAL_SIGNIFICANCE[sound.id] ??
+    `Abnormal ${sound.category} finding requiring clinical evaluation`
+  );
+}
+
+function getNextStep(sound: Sound): string {
+  if (sound.isNormal) return 'Reassure the patient; no further workup required';
+  return (
+    NEXT_STEPS[sound.id] ??
+    `Specialist referral and further evaluation for ${sound.category} pathology`
+  );
+}
+
+function generateNameOptions(correct: Sound, all: Sound[]): Sound[] {
+  const others = shuffle(all.filter((s) => s.id !== correct.id));
+  return shuffle([correct, ...others.slice(0, 3)]);
+}
+
+function generateAdvancedOptions(correct: Sound, all: Sound[]): AdvancedOption[] {
+  const others = shuffle(all.filter((s) => s.id !== correct.id));
+  const pool = [correct, ...others.slice(0, 3)];
+  return shuffle(
+    pool.map((s) => ({
+      soundId: s.id,
+      soundName: s.name,
+      clinicalSignificance: getClinicalSignificance(s),
+      nextStep: getNextStep(s),
+    })),
+  );
+}
+
+function generateQuestions(): QuizQuestion[] {
+  return shuffle(sounds)
+    .slice(0, QUIZ_LENGTH)
+    .map((s) => ({
+      sound: s,
+      nameOptions: generateNameOptions(s, sounds),
+      advOptions: generateAdvancedOptions(s, sounds),
+    }));
 }
 
 type QuizPhase = 'selection' | 'quiz' | 'summary';
@@ -61,7 +207,7 @@ type AudioState = 'loading' | 'ready' | 'playing' | 'error';
 
 // ── Selection Screen ──────────────────────────────────────────────────────────
 
-function SelectionScreen({ onStart }: { onStart: () => void }) {
+function SelectionScreen({ onStart }: { onStart: (difficulty: QuizDifficulty) => void }) {
   return (
     <ScrollView
       style={selStyles.scroll}
@@ -74,8 +220,12 @@ function SelectionScreen({ onStart }: { onStart: () => void }) {
 
       <Text style={selStyles.sectionLabel}>SELECT DIFFICULTY</Text>
 
-      {/* Beginner — enabled */}
-      <TouchableOpacity style={selStyles.diffCard} onPress={onStart} activeOpacity={0.8}>
+      {/* Beginner */}
+      <TouchableOpacity
+        style={selStyles.diffCard}
+        onPress={() => onStart('beginner')}
+        activeOpacity={0.8}
+      >
         <View style={[selStyles.diffIconBg, { backgroundColor: Colors.normalLight }]}>
           <Text style={selStyles.diffIcon}>🟢</Text>
         </View>
@@ -92,45 +242,49 @@ function SelectionScreen({ onStart }: { onStart: () => void }) {
         </View>
       </TouchableOpacity>
 
-      {/* Intermediate — disabled */}
-      <View style={[selStyles.diffCard, selStyles.diffCardDisabled]}>
-        <View style={[selStyles.diffIconBg, { backgroundColor: Colors.border }]}>
+      {/* Intermediate */}
+      <TouchableOpacity
+        style={selStyles.diffCard}
+        onPress={() => onStart('intermediate')}
+        activeOpacity={0.8}
+      >
+        <View style={[selStyles.diffIconBg, { backgroundColor: Colors.borderlineLight }]}>
           <Text style={selStyles.diffIcon}>🟡</Text>
         </View>
         <View style={selStyles.diffText}>
-          <Text style={[selStyles.diffTitle, selStyles.diffTitleDisabled]}>
-            Intermediate
-          </Text>
-          <Text style={selStyles.diffDescDisabled}>
+          <Text style={selStyles.diffTitle}>Intermediate</Text>
+          <Text style={selStyles.diffDesc}>
             Identify the specific sound name from 4 options
           </Text>
-          <View style={[selStyles.diffBadge, { backgroundColor: Colors.border }]}>
-            <Text style={[selStyles.diffBadgeText, { color: Colors.textMuted }]}>
-              Coming soon
+          <View style={[selStyles.diffBadge, { backgroundColor: Colors.borderlineLight }]}>
+            <Text style={[selStyles.diffBadgeText, { color: Colors.borderline }]}>
+              10 questions · Sound identification
             </Text>
           </View>
         </View>
-      </View>
+      </TouchableOpacity>
 
-      {/* Advanced — disabled */}
-      <View style={[selStyles.diffCard, selStyles.diffCardDisabled]}>
-        <View style={[selStyles.diffIconBg, { backgroundColor: Colors.border }]}>
+      {/* Advanced */}
+      <TouchableOpacity
+        style={[selStyles.diffCard, { borderColor: Colors.abnormal }]}
+        onPress={() => onStart('advanced')}
+        activeOpacity={0.8}
+      >
+        <View style={[selStyles.diffIconBg, { backgroundColor: Colors.abnormalLight }]}>
           <Text style={selStyles.diffIcon}>🔴</Text>
         </View>
         <View style={selStyles.diffText}>
-          <Text style={[selStyles.diffTitle, selStyles.diffTitleDisabled]}>
-            Advanced
+          <Text style={selStyles.diffTitle}>Advanced</Text>
+          <Text style={selStyles.diffDesc}>
+            Identify sound + clinical significance + recommended next step
           </Text>
-          <Text style={selStyles.diffDescDisabled}>
-            Identify sound + clinical significance + next steps
-          </Text>
-          <View style={[selStyles.diffBadge, { backgroundColor: Colors.border }]}>
-            <Text style={[selStyles.diffBadgeText, { color: Colors.textMuted }]}>
-              Coming soon
+          <View style={[selStyles.diffBadge, { backgroundColor: Colors.abnormalLight }]}>
+            <Text style={[selStyles.diffBadgeText, { color: Colors.abnormal }]}>
+              10 questions · Clinical reasoning
             </Text>
           </View>
         </View>
-      </View>
+      </TouchableOpacity>
     </ScrollView>
   );
 }
@@ -168,12 +322,6 @@ const selStyles = StyleSheet.create({
     borderWidth: 2,
     borderColor: Colors.primary,
   },
-  diffCardDisabled: {
-    borderColor: Colors.border,
-    shadowOpacity: 0,
-    elevation: 0,
-    opacity: 0.6,
-  },
   diffIconBg: {
     width: 48,
     height: 48,
@@ -190,14 +338,7 @@ const selStyles = StyleSheet.create({
     color: Colors.text,
     marginBottom: 4,
   },
-  diffTitleDisabled: { color: Colors.textSecondary },
   diffDesc: { fontSize: 13, color: Colors.textSecondary, lineHeight: 18, marginBottom: 8 },
-  diffDescDisabled: {
-    fontSize: 13,
-    color: Colors.textMuted,
-    lineHeight: 18,
-    marginBottom: 8,
-  },
   diffBadge: {
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
@@ -212,11 +353,13 @@ const selStyles = StyleSheet.create({
 function SummaryScreen({
   score,
   total,
+  difficulty,
   onRetry,
   onBack,
 }: {
   score: number;
   total: number;
+  difficulty: QuizDifficulty;
   onRetry: () => void;
   onBack: () => void;
 }) {
@@ -230,6 +373,13 @@ function SummaryScreen({
           ? { label: 'Keep practicing', color: Colors.borderline, emoji: '📚' }
           : { label: 'Needs work', color: Colors.abnormal, emoji: '💪' };
 
+  const diffLabel =
+    difficulty === 'beginner'
+      ? 'Beginner'
+      : difficulty === 'intermediate'
+        ? 'Intermediate'
+        : 'Advanced';
+
   return (
     <ScrollView
       style={sumStyles.scroll}
@@ -237,6 +387,7 @@ function SummaryScreen({
     >
       <Text style={sumStyles.emoji}>{grade.emoji}</Text>
       <Text style={sumStyles.title}>Quiz Complete!</Text>
+      <Text style={sumStyles.diffLabel}>{diffLabel} Mode</Text>
       <Text style={[sumStyles.grade, { color: grade.color }]}>{grade.label}</Text>
 
       <View style={sumStyles.scoreCard}>
@@ -274,7 +425,8 @@ const sumStyles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: Colors.background },
   container: { padding: 24, paddingTop: 48, alignItems: 'center', paddingBottom: 40 },
   emoji: { fontSize: 56, marginBottom: 16 },
-  title: { fontSize: 26, fontWeight: '700', color: Colors.text, marginBottom: 8 },
+  title: { fontSize: 26, fontWeight: '700', color: Colors.text, marginBottom: 4 },
+  diffLabel: { fontSize: 14, color: Colors.textMuted, fontWeight: '600', marginBottom: 8 },
   grade: { fontSize: 18, fontWeight: '600', marginBottom: 32 },
   scoreCard: {
     width: '100%',
@@ -317,11 +469,12 @@ const sumStyles = StyleSheet.create({
 
 export default function QuizScreen() {
   const [phase, setPhase] = useState<QuizPhase>('selection');
-  const [questions, setQuestions] = useState<Sound[]>([]);
+  const [difficulty, setDifficulty] = useState<QuizDifficulty>('beginner');
+  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [answered, setAnswered] = useState(false);
-  const [selectedAnswer, setSelectedAnswer] = useState<SoundCategory | null>(null);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
 
   const soundRef = useRef<Audio.Sound | null>(null);
   const [audioState, setAudioState] = useState<AudioState>('loading');
@@ -331,7 +484,7 @@ export default function QuizScreen() {
     if (phase !== 'quiz' || questions.length === 0) return;
 
     let mounted = true;
-    const q = questions[currentIndex];
+    const q = questions[currentIndex].sound;
 
     const loadAudio = async () => {
       if (soundRef.current) {
@@ -401,11 +554,13 @@ export default function QuizScreen() {
     await soundRef.current.playAsync().catch(() => {});
   }, []);
 
-  const handleAnswer = (category: SoundCategory) => {
+  const handleAnswer = (answer: string) => {
     if (answered || questions.length === 0) return;
     setAnswered(true);
-    setSelectedAnswer(category);
-    if (category === questions[currentIndex].category) {
+    setSelectedAnswer(answer);
+    const q = questions[currentIndex];
+    const correct = difficulty === 'beginner' ? q.sound.category : q.sound.id;
+    if (answer === correct) {
       setScore((s) => s + 1);
     }
   };
@@ -422,9 +577,10 @@ export default function QuizScreen() {
     }
   };
 
-  const startQuiz = () => {
+  const startQuiz = (diff: QuizDifficulty) => {
     soundRef.current?.unloadAsync().catch(() => {});
     soundRef.current = null;
+    setDifficulty(diff);
     setQuestions(generateQuestions());
     setCurrentIndex(0);
     setScore(0);
@@ -448,7 +604,8 @@ export default function QuizScreen() {
       <SummaryScreen
         score={score}
         total={QUIZ_LENGTH}
-        onRetry={startQuiz}
+        difficulty={difficulty}
+        onRetry={() => startQuiz(difficulty)}
         onBack={backToSelection}
       />
     );
@@ -456,8 +613,23 @@ export default function QuizScreen() {
 
   // ── Quiz phase ──────────────────────────────────────────────────────────────
   const question = questions[currentIndex];
-  const isCorrect = selectedAnswer === question.category;
+  const correctKey = difficulty === 'beginner' ? question.sound.category : question.sound.id;
+  const isCorrect = selectedAnswer === correctKey;
   const progressPct = `${Math.round((currentIndex / QUIZ_LENGTH) * 100)}%` as const;
+
+  const questionPrompt =
+    difficulty === 'beginner'
+      ? 'What type of sound is this?'
+      : difficulty === 'intermediate'
+        ? 'What specific sound is this?'
+        : 'Identify the sound, clinical significance, and next step';
+
+  const optionsLabel =
+    difficulty === 'beginner'
+      ? 'SELECT THE SOUND CATEGORY'
+      : difficulty === 'intermediate'
+        ? 'SELECT THE SPECIFIC SOUND'
+        : 'SELECT THE BEST CLINICAL OPTION';
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
@@ -475,7 +647,7 @@ export default function QuizScreen() {
       {/* Audio player card */}
       <View style={styles.audioCard}>
         <Text style={styles.audioCardLabel}>LISTEN & IDENTIFY</Text>
-        <Text style={styles.audioCardTitle}>What type of sound is this?</Text>
+        <Text style={styles.audioCardTitle}>{questionPrompt}</Text>
 
         <View style={styles.audioControls}>
           <TouchableOpacity
@@ -516,54 +688,162 @@ export default function QuizScreen() {
         )}
       </View>
 
-      {/* Category options */}
-      <Text style={styles.optionsLabel}>SELECT THE SOUND CATEGORY</Text>
-      <View style={styles.optionsGrid}>
-        {CATEGORIES.map((cat) => {
-          const catColor = CATEGORY_COLORS[cat];
-          const catBg = CATEGORY_BG[cat];
-          let cardStyle: object[] = [styles.optionCard];
-          let labelStyle: object[] = [styles.optionLabel];
+      {/* Options */}
+      <Text style={styles.optionsLabel}>{optionsLabel}</Text>
 
-          if (answered) {
-            if (cat === question.category) {
-              cardStyle = [...cardStyle, styles.optionCardCorrect];
-              labelStyle = [...labelStyle, styles.optionLabelCorrect];
-            } else if (cat === selectedAnswer) {
-              cardStyle = [...cardStyle, styles.optionCardWrong];
-              labelStyle = [...labelStyle, styles.optionLabelWrong];
+      {/* Beginner: 2×2 category grid */}
+      {difficulty === 'beginner' && (
+        <View style={styles.optionsGrid}>
+          {CATEGORIES.map((cat) => {
+            const catColor = CATEGORY_COLORS[cat];
+            const catBg = CATEGORY_BG[cat];
+            let cardStyle: object[] = [styles.optionCard];
+            let labelStyle: object[] = [styles.optionLabel];
+
+            if (answered) {
+              if (cat === question.sound.category) {
+                cardStyle = [...cardStyle, styles.optionCardCorrect];
+                labelStyle = [...labelStyle, styles.optionLabelCorrect];
+              } else if (cat === selectedAnswer) {
+                cardStyle = [...cardStyle, styles.optionCardWrong];
+                labelStyle = [...labelStyle, styles.optionLabelWrong];
+              } else {
+                cardStyle = [...cardStyle, styles.optionCardDimmed];
+              }
             } else {
-              cardStyle = [...cardStyle, styles.optionCardDimmed];
+              cardStyle = [...cardStyle, { borderColor: catColor, backgroundColor: catBg }];
             }
-          } else {
-            cardStyle = [...cardStyle, { borderColor: catColor, backgroundColor: catBg }];
-          }
 
-          return (
-            <TouchableOpacity
-              key={cat}
-              style={cardStyle}
-              onPress={() => handleAnswer(cat)}
-              disabled={answered}
-              activeOpacity={0.75}
-            >
-              <Text style={styles.optionEmoji}>{CATEGORY_EMOJI[cat]}</Text>
-              <Text style={labelStyle}>{CATEGORY_LABELS[cat]}</Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+            return (
+              <TouchableOpacity
+                key={cat}
+                style={cardStyle}
+                onPress={() => handleAnswer(cat)}
+                disabled={answered}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.optionEmoji}>{CATEGORY_EMOJI[cat]}</Text>
+                <Text style={labelStyle}>{CATEGORY_LABELS[cat]}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
+
+      {/* Intermediate: full-width sound name cards */}
+      {difficulty === 'intermediate' && (
+        <View style={styles.optionsStack}>
+          {question.nameOptions.map((opt) => {
+            const isOptCorrect = opt.id === question.sound.id;
+            const isOptSelected = selectedAnswer === opt.id;
+            let cardStyle: object[] = [styles.optionCardFull];
+
+            if (answered) {
+              if (isOptCorrect) {
+                cardStyle = [...cardStyle, styles.optionCardCorrect];
+              } else if (isOptSelected) {
+                cardStyle = [...cardStyle, styles.optionCardWrong];
+              } else {
+                cardStyle = [...cardStyle, styles.optionCardDimmed];
+              }
+            } else {
+              cardStyle = [
+                ...cardStyle,
+                {
+                  borderColor: CATEGORY_COLORS[opt.category],
+                  backgroundColor: CATEGORY_BG[opt.category],
+                },
+              ];
+            }
+
+            return (
+              <TouchableOpacity
+                key={opt.id}
+                style={cardStyle}
+                onPress={() => handleAnswer(opt.id)}
+                disabled={answered}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.optionEmoji}>{CATEGORY_EMOJI[opt.category]}</Text>
+                <View style={styles.optionCardFullText}>
+                  <Text style={styles.optionLabel} numberOfLines={2}>
+                    {opt.name}
+                  </Text>
+                  <Text style={styles.optionSubLabel}>{opt.subcategory}</Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
+
+      {/* Advanced: full-width clinical reasoning cards */}
+      {difficulty === 'advanced' && (
+        <View style={styles.optionsStack}>
+          {question.advOptions.map((opt) => {
+            const isOptCorrect = opt.soundId === question.sound.id;
+            const isOptSelected = selectedAnswer === opt.soundId;
+            let cardStyle: object[] = [styles.advOptionCard];
+
+            if (answered) {
+              if (isOptCorrect) {
+                cardStyle = [...cardStyle, styles.optionCardCorrect];
+              } else if (isOptSelected) {
+                cardStyle = [...cardStyle, styles.optionCardWrong];
+              } else {
+                cardStyle = [...cardStyle, styles.optionCardDimmed];
+              }
+            }
+
+            return (
+              <TouchableOpacity
+                key={opt.soundId}
+                style={cardStyle}
+                onPress={() => handleAnswer(opt.soundId)}
+                disabled={answered}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.advOptSoundName}>{opt.soundName}</Text>
+                <Text style={styles.advOptSectionLabel}>Clinical significance:</Text>
+                <Text style={styles.advOptText}>{opt.clinicalSignificance}</Text>
+                <Text style={styles.advOptSectionLabel}>Next step:</Text>
+                <Text style={styles.advOptText}>{opt.nextStep}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
 
       {/* Feedback */}
       {answered && (
-        <View style={[styles.feedbackCard, isCorrect ? styles.feedbackCorrect : styles.feedbackWrong]}>
+        <View
+          style={[
+            styles.feedbackCard,
+            isCorrect ? styles.feedbackCorrect : styles.feedbackWrong,
+          ]}
+        >
           <Text style={styles.feedbackHeader}>
-            {isCorrect ? '✓ Correct!' : `✗ Incorrect — it's ${CATEGORY_LABELS[question.category]}`}
+            {isCorrect
+              ? '✓ Correct!'
+              : difficulty === 'beginner'
+                ? `✗ Incorrect — it's ${CATEGORY_LABELS[question.sound.category]}`
+                : `✗ Incorrect — it's ${question.sound.name}`}
           </Text>
-          <Text style={styles.feedbackSoundName}>{question.name}</Text>
-          <Text style={styles.feedbackDesc} numberOfLines={6}>
-            {question.description}
-          </Text>
+          <Text style={styles.feedbackSoundName}>{question.sound.name}</Text>
+          {difficulty === 'advanced' ? (
+            <>
+              <Text style={styles.advOptSectionLabel}>Clinical significance:</Text>
+              <Text style={styles.feedbackDesc}>
+                {getClinicalSignificance(question.sound)}
+              </Text>
+              <Text style={styles.advOptSectionLabel}>Recommended next step:</Text>
+              <Text style={styles.feedbackDesc}>{getNextStep(question.sound)}</Text>
+            </>
+          ) : (
+            <Text style={styles.feedbackDesc} numberOfLines={6}>
+              {question.sound.description}
+            </Text>
+          )}
           <TouchableOpacity style={styles.nextBtn} onPress={handleNext} activeOpacity={0.8}>
             <Text style={styles.nextBtnText}>
               {currentIndex + 1 >= QUIZ_LENGTH ? 'See Results  🏆' : 'Next Question  →'}
@@ -662,7 +942,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  // Options
+  // Options label
   optionsLabel: {
     fontSize: 11,
     fontWeight: '700',
@@ -671,6 +951,8 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     marginBottom: 12,
   },
+
+  // Beginner 2×2 grid
   optionsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -706,6 +988,50 @@ const styles = StyleSheet.create({
   optionLabelCorrect: { color: Colors.normal },
   optionLabelWrong: { color: Colors.abnormal },
 
+  // Intermediate full-width stack
+  optionsStack: { gap: 10, marginBottom: 20 },
+  optionCardFull: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: Colors.border,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
+  optionCardFullText: { flex: 1 },
+  optionSubLabel: { fontSize: 12, color: Colors.textMuted, marginTop: 2 },
+
+  // Advanced option cards
+  advOptionCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: Colors.border,
+    padding: 14,
+  },
+  advOptSoundName: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: Colors.text,
+    marginBottom: 8,
+  },
+  advOptSectionLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+    marginTop: 6,
+    marginBottom: 2,
+  },
+  advOptText: {
+    fontSize: 13,
+    color: Colors.textSecondary,
+    lineHeight: 18,
+  },
+
   // Feedback
   feedbackCard: {
     borderRadius: 18,
@@ -737,13 +1063,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.textSecondary,
     lineHeight: 20,
-    marginBottom: 16,
+    marginBottom: 8,
   },
   nextBtn: {
     backgroundColor: Colors.primary,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
+    marginTop: 8,
   },
   nextBtnText: { color: Colors.surface, fontSize: 15, fontWeight: '700' },
 });
