@@ -1,0 +1,31 @@
+# Ralph Progress Log
+Started: Thu Feb 19 20:23:46 EST 2026
+---
+
+## Codebase Patterns
+- Expo SDK ~54 with React 19 and React Native 0.81.5 — use these versions
+- ESLint v9 uses flat config (eslint.config.js), not .eslintrc.js
+- `react-hooks/refs` rule must be disabled — conflicts with React Native Animated.Value pattern where useRef().current is accessed during render
+- App entry: StethoscopeApp/App.tsx → imports from src/ directory
+- Navigation: RootNavigator (Stack) wraps TabNavigator (Bottom Tabs); Settings pushed as stack screen
+- Screens live in StethoscopeApp/src/screens/, navigation in src/navigation/, theme in src/theme/
+- Colors defined in src/theme/colors.ts — import from there, don't hardcode hex values
+
+---
+
+## 2026-02-19 - US-001
+- Initialized Expo + TypeScript project in StethoscopeApp/ subdirectory
+- Installed React Navigation (native, bottom-tabs, native-stack) + react-native-screens + react-native-safe-area-context
+- Created bottom tab navigation with 4 tabs: Learn, Listen, Quiz, Simulate
+- Splash screen with animated fade+scale, medical branding (🩺 icon, blue background), 2s display then fades out
+- Settings screen accessible via ⚙️ header icon on all tabs (pushed on root stack)
+- Placeholder screens for all 4 tabs
+- ESLint (flat config) + TypeScript typecheck both pass
+- Files changed: StethoscopeApp/App.tsx, src/navigation/RootNavigator.tsx, src/navigation/TabNavigator.tsx, src/screens/LearnScreen.tsx, src/screens/ListenScreen.tsx, src/screens/QuizScreen.tsx, src/screens/SimulateScreen.tsx, src/screens/SettingsScreen.tsx, src/screens/SplashScreen.tsx, src/theme/colors.ts, eslint.config.js, package.json
+- **Learnings for future iterations:**
+  - ESLint v9 requires flat config — use eslint.config.js with module.exports array
+  - react-hooks/refs rule in eslint-plugin-react-hooks@7 must be disabled for Animated.Value usage
+  - Navigation pattern: RootNavigator (createNativeStackNavigator) contains TabNavigator (createBottomTabNavigator) as 'Main' screen; Settings is separate stack screen
+  - Header settings button uses useNavigation<NativeStackNavigationProp<RootStackParamList>>() to navigate to Settings
+  - Tab icons use emoji Text components (no icon library needed for scaffold)
+---

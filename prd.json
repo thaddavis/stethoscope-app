@@ -1,0 +1,260 @@
+{
+  "project": "StethoscopeLearningApp",
+  "branchName": "ralph/stethoscope-learning-app",
+  "description": "A mobile app to teach medical students stethoscope auscultation skills through audio references, technique guides, quizzes, and virtual patient simulations.",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "App scaffold with bottom tab navigation",
+      "description": "As a developer, I need the core React Native project with TypeScript, bottom tab navigation (Learn, Listen, Quiz, Simulate), a splash screen, and a settings screen accessible from the header.",
+      "acceptanceCriteria": [
+        "React Native project initialized with TypeScript",
+        "Bottom tab navigation with four tabs: Learn, Listen, Quiz, Simulate",
+        "Splash screen with app branding (medical/stethoscope themed)",
+        "Basic settings screen accessible from a header icon on any tab",
+        "App builds and runs without errors",
+        "Typecheck passes",
+        "Lint passes"
+      ],
+      "priority": 1,
+      "passes": true,
+      "notes": "Use React Navigation with bottom tabs. Use Expo if preferred for easier setup."
+    },
+    {
+      "id": "US-002",
+      "title": "Sound library data model and seed data",
+      "description": "As a developer, I need a typed data model for auscultation sounds and seed data so the app can organize and serve audio content.",
+      "acceptanceCriteria": [
+        "TypeScript interface/type for Sound with fields: id, name, category (heart/lung/bowel/vascular), subcategory, description, audioFile path, bodyPlacement, chestPiece (bell/diaphragm), difficulty (beginner/intermediate/advanced), isNormal (boolean)",
+        "Seed data file with at least 3 example entries per category (12 total minimum)",
+        "Placeholder audio files created in app assets directory",
+        "Data is importable from other components/screens",
+        "Typecheck passes"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": "Audio files can be placeholder .mp3 files for now. Use a central sounds.ts or similar data file."
+    },
+    {
+      "id": "US-003",
+      "title": "Learn tab with technique module list and progress",
+      "description": "As a first-time student, I want to see a list of technique modules in the Learn tab that I can read and mark as complete.",
+      "acceptanceCriteria": [
+        "Learn tab displays ordered list of modules: Getting Started, Parts of the Stethoscope, Bell vs. Diaphragm, Heart Auscultation Points, Lung Auscultation Points, Bowel Auscultation, Vascular Auscultation",
+        "Each module shows a completion indicator (completed/not completed)",
+        "Tapping a module opens a detail screen with text content and a static image/diagram",
+        "Student can mark a module as complete from the detail screen",
+        "Completion state persists across app restarts (AsyncStorage or equivalent)",
+        "Typecheck passes",
+        "Lint passes",
+        "Verify in simulator or browser using dev-browser skill"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Module content can be hardcoded text. Use placeholder images for diagrams."
+    },
+    {
+      "id": "US-004",
+      "title": "Listen tab with sound card list and category filters",
+      "description": "As a student, I want to browse auscultation sounds organized by body system with category filters.",
+      "acceptanceCriteria": [
+        "Listen tab shows a scrollable list of sound cards from the seed data",
+        "Category filter bar at top: All, Heart, Lung, Bowel, Vascular",
+        "Each sound card displays: name, category badge, difficulty badge, normal/abnormal indicator",
+        "Tapping a filter shows only sounds in that category",
+        "Tapping a sound card navigates to a detail screen (detail screen built in next story)",
+        "Typecheck passes",
+        "Lint passes",
+        "Verify in simulator or browser using dev-browser skill"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": "Use consistent color coding: category colors for badges, red for abnormal, green for normal."
+    },
+    {
+      "id": "US-005",
+      "title": "Sound detail screen with audio player",
+      "description": "As a student, I want to tap a sound card and see a detail screen with an audio player, description, placement guidance, and clinical information.",
+      "acceptanceCriteria": [
+        "Sound detail screen shows: sound name, category, difficulty",
+        "Audio player with play/pause and seek controls",
+        "Waveform or progress bar visualization during playback",
+        "Description of what the sound indicates",
+        "Body placement information (where to place stethoscope)",
+        "Chest piece recommendation (bell or diaphragm)",
+        "Clinical significance text",
+        "Audio plays correctly with play/pause controls",
+        "Typecheck passes",
+        "Verify in simulator or browser using dev-browser skill"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": "Use expo-av or react-native-sound for audio playback. Waveform can be a simple animated progress bar for v1."
+    },
+    {
+      "id": "US-006",
+      "title": "Heart sounds content data",
+      "description": "As a student, I want a complete set of heart sound references with accurate clinical descriptions.",
+      "acceptanceCriteria": [
+        "Sound data includes: Normal S1 and S2, S3 gallop, S4 gallop, Aortic stenosis murmur, Mitral regurgitation murmur, Aortic regurgitation murmur, Mitral valve prolapse click, Pericardial friction rub, Innocent/flow murmur",
+        "Each sound has: timing in cardiac cycle, character description (e.g., crescendo-decrescendo), best auscultation location, radiation pattern if applicable",
+        "Placeholder audio files exist for each heart sound",
+        "All heart sounds appear in the Listen tab filtered by Heart category",
+        "Typecheck passes"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": "Descriptions should be medically accurate based on standard references. Audio files are placeholders."
+    },
+    {
+      "id": "US-007",
+      "title": "Lung sounds content data",
+      "description": "As a student, I want a complete set of lung sound references to identify respiratory conditions.",
+      "acceptanceCriteria": [
+        "Sound data includes: Normal vesicular breath sounds, Bronchial breath sounds, Crackles (fine), Crackles (coarse), Wheezes, Rhonchi, Stridor, Pleural friction rub, Diminished/absent breath sounds",
+        "Each sound has: phase of respiration (inspiratory/expiratory/both), character description, common associated conditions, auscultation location",
+        "Placeholder audio files exist for each lung sound",
+        "All lung sounds appear in the Listen tab filtered by Lung category",
+        "Typecheck passes"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": "Descriptions should be medically accurate based on standard references."
+    },
+    {
+      "id": "US-008",
+      "title": "Bowel and vascular sounds content data",
+      "description": "As a student, I want bowel and vascular sound references for full-body auscultation coverage.",
+      "acceptanceCriteria": [
+        "Bowel sounds include: Normal bowel sounds, Hyperactive bowel sounds, Hypoactive/absent bowel sounds, High-pitched (obstruction) bowel sounds",
+        "Vascular sounds include: Normal arterial sounds, Carotid bruit, Renal artery bruit, Femoral bruit, Arteriovenous fistula thrill",
+        "Each sound has clinical description, placement guidance, and associated conditions",
+        "Placeholder audio files exist for each sound",
+        "All sounds appear in the Listen tab under correct category filters",
+        "Typecheck passes"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-009",
+      "title": "Quiz tab with beginner difficulty mode",
+      "description": "As a student, I want a basic quiz that plays a sound and asks me to identify its category so I can start building my ear.",
+      "acceptanceCriteria": [
+        "Quiz tab shows difficulty selection: Beginner, Intermediate (disabled), Advanced (disabled)",
+        "Beginner quiz presents an audio clip with 4 multiple-choice category options (heart/lung/bowel/vascular)",
+        "Audio plays when question appears with replay button",
+        "Immediate feedback after answering: correct/incorrect with explanation of the sound",
+        "Quiz session is 10 questions",
+        "Score summary screen at the end showing correct/incorrect count",
+        "Typecheck passes",
+        "Lint passes",
+        "Verify in simulator or browser using dev-browser skill"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": "Intermediate and Advanced modes will be enabled in the next story. Randomly select sounds for quiz questions."
+    },
+    {
+      "id": "US-010",
+      "title": "Quiz intermediate and advanced difficulty modes",
+      "description": "As a student progressing in my skills, I want harder quiz modes that test specific sound identification and clinical reasoning.",
+      "acceptanceCriteria": [
+        "Intermediate mode enabled: identify the specific sound name (e.g., 'aortic stenosis murmur') from 4 options",
+        "Advanced mode enabled: identify sound + select clinical significance + recommended next step from 4 options",
+        "All three modes use the same quiz flow (10 questions, feedback, score summary)",
+        "Difficulty selection screen shows all three modes as enabled/selectable",
+        "Typecheck passes",
+        "Verify in simulator or browser using dev-browser skill"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": "Reuse the quiz infrastructure from US-009. Advanced mode questions need clinical significance and next-step answer options."
+    },
+    {
+      "id": "US-011",
+      "title": "Progress tracking and scoring screen",
+      "description": "As a student, I want to see my progress and quiz scores over time to identify weak areas.",
+      "acceptanceCriteria": [
+        "Progress screen accessible from settings shows: total sounds listened to, modules completed count, quiz history with scores and dates, accuracy breakdown by category (heart/lung/bowel/vascular), accuracy breakdown by difficulty level",
+        "Quiz results are saved after each quiz session",
+        "Sound listens are tracked when audio is played on detail screen",
+        "Data persists locally using AsyncStorage or equivalent",
+        "Progress reset option available in settings with confirmation dialog",
+        "Typecheck passes",
+        "Lint passes",
+        "Verify in simulator or browser using dev-browser skill"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": "Wire up tracking to quiz completion (US-009/010) and sound detail plays (US-005)."
+    },
+    {
+      "id": "US-012",
+      "title": "Virtual patient simulation — patient card and body diagram",
+      "description": "As a clinical student, I want to see virtual patient scenarios with an interactive body diagram where I can tap auscultation points to hear sounds.",
+      "acceptanceCriteria": [
+        "Simulate tab shows a list of at least 3 patient scenarios (one cardiac, one respiratory, one mixed)",
+        "Each patient card shows: age, sex, chief complaint, brief history",
+        "Tapping a patient opens a screen with an interactive body diagram",
+        "Body diagram has tappable auscultation points (at least 4 per scenario)",
+        "Tapping an auscultation point plays the associated sound for that patient scenario",
+        "Typecheck passes",
+        "Verify in simulator or browser using dev-browser skill"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": "Body diagram can be a simple SVG/image with absolute-positioned tap targets. Patient scenario data should be structured and separate from UI."
+    },
+    {
+      "id": "US-013",
+      "title": "Virtual patient simulation — findings and feedback",
+      "description": "As a clinical student, after auscultating a virtual patient I want to submit my findings and get feedback on my diagnosis.",
+      "acceptanceCriteria": [
+        "After listening to sounds, student can tap 'Submit Findings' button",
+        "Findings screen shows a checklist of possible findings to select from",
+        "After submitting, feedback screen shows: correct findings highlighted, missed findings highlighted, explanation of the diagnosis with key sounds that indicated it",
+        "Student can return to patient list to try another scenario",
+        "Typecheck passes",
+        "Verify in simulator or browser using dev-browser skill"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": "Each patient scenario needs: expected findings list, diagnosis, and explanation text."
+    },
+    {
+      "id": "US-014",
+      "title": "Offline support verification",
+      "description": "As a student on clinical rotations, I want the app to work fully without internet.",
+      "acceptanceCriteria": [
+        "All audio files are bundled with the app (not streamed from a server)",
+        "All text content, images, and diagrams are available offline",
+        "Quiz functionality works fully offline",
+        "Progress data is saved locally",
+        "App does not show errors or blank screens when network is disabled",
+        "Typecheck passes"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": "This story is primarily verification — ensure no network dependencies were introduced in previous stories. All content should already be local."
+    },
+    {
+      "id": "US-015",
+      "title": "Adaptive difficulty recommendations",
+      "description": "As a student, I want the app to recommend what I should study next based on my quiz performance.",
+      "acceptanceCriteria": [
+        "After each quiz, app calculates accuracy per category from progress data",
+        "Learn tab or home area shows a 'Recommended for You' section highlighting weak categories (below 70% accuracy)",
+        "Quiz difficulty selection offers a 'Weak Areas' option that prioritizes sounds the student gets wrong most often",
+        "Recommendations update after each quiz session",
+        "Typecheck passes",
+        "Lint passes",
+        "Verify in simulator or browser using dev-browser skill"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": "Depends on progress tracking data from US-011. Weak areas = categories with accuracy below 70%."
+    }
+  ]
+}
