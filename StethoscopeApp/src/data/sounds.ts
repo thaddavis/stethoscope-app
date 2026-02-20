@@ -54,6 +54,71 @@ export const sounds: Sound[] = [
     difficulty: 'advanced',
     isNormal: false,
   },
+  {
+    id: 'heart-s4-gallop',
+    name: 'S4 Gallop',
+    category: 'heart',
+    subcategory: 'Extra Heart Sounds',
+    description:
+      'A low-frequency sound heard in late diastole just before S1, creating a "Ten-nes-see" gallop rhythm. Caused by forceful atrial contraction into a stiff, non-compliant ventricle. Associated with hypertension, aortic stenosis, and hypertrophic cardiomyopathy. Best appreciated with the patient in the left lateral decubitus position.',
+    audioFile: 'heart-s4-gallop.mp3',
+    bodyPlacement: 'Apex (5th intercostal space, midclavicular line)',
+    chestPiece: 'bell',
+    difficulty: 'intermediate',
+    isNormal: false,
+  },
+  {
+    id: 'heart-aortic-regurgitation',
+    name: 'Aortic Regurgitation Murmur',
+    category: 'heart',
+    subcategory: 'Murmurs',
+    description:
+      'A high-pitched, blowing, decrescendo diastolic murmur beginning immediately after S2. Best heard at the left sternal border (3rd–4th intercostal space) with the patient sitting up, leaning forward, and holding breath in expiration. Radiates toward the apex. Associated with aortic valve insufficiency allowing backflow into the left ventricle.',
+    audioFile: 'heart-aortic-regurgitation.mp3',
+    bodyPlacement: 'Left 3rd–4th intercostal space, sternal border (Erb\'s point)',
+    chestPiece: 'diaphragm',
+    difficulty: 'advanced',
+    isNormal: false,
+  },
+  {
+    id: 'heart-mitral-valve-prolapse',
+    name: 'Mitral Valve Prolapse Click',
+    category: 'heart',
+    subcategory: 'Extra Heart Sounds',
+    description:
+      'A high-pitched, mid-systolic click caused by the sudden tensing of the mitral valve leaflets as they prolapse into the left atrium. May be followed by a late systolic murmur of mitral regurgitation. The click moves earlier with standing (decreased preload) and later with squatting (increased preload). A common finding, often benign.',
+    audioFile: 'heart-mitral-valve-prolapse.mp3',
+    bodyPlacement: 'Apex (5th intercostal space, midclavicular line)',
+    chestPiece: 'diaphragm',
+    difficulty: 'advanced',
+    isNormal: false,
+  },
+  {
+    id: 'heart-pericardial-friction-rub',
+    name: 'Pericardial Friction Rub',
+    category: 'heart',
+    subcategory: 'Extra Heart Sounds',
+    description:
+      'A high-pitched, scratchy, "leather-on-leather" sound with up to three components: systolic (loudest), early diastolic, and late diastolic (atrial systole). Best heard at the left sternal border with the patient leaning forward and breath held in expiration. Classic sign of pericarditis. Does not radiate and varies with position.',
+    audioFile: 'heart-pericardial-friction-rub.mp3',
+    bodyPlacement: 'Left sternal border (3rd–4th intercostal space)',
+    chestPiece: 'diaphragm',
+    difficulty: 'intermediate',
+    isNormal: false,
+  },
+  {
+    id: 'heart-innocent-murmur',
+    name: 'Innocent/Flow Murmur',
+    category: 'heart',
+    subcategory: 'Murmurs',
+    description:
+      'A soft (grade 1–2/6), short, mid-systolic ejection murmur with a musical or vibratory quality. Best heard at the left sternal border (2nd–3rd intercostal space). Does not radiate. Increases with fever, anemia, pregnancy, and exercise. Has no associated thrill, click, or other abnormal sounds. Occurs in healthy individuals and requires no treatment.',
+    audioFile: 'heart-innocent-murmur.mp3',
+    bodyPlacement: 'Left 2nd–3rd intercostal space, sternal border',
+    chestPiece: 'diaphragm',
+    difficulty: 'intermediate',
+    isNormal: true,
+  },
 
   // LUNG SOUNDS (4 entries)
   {
