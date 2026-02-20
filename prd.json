@@ -68,7 +68,7 @@
         "Verify in simulator or browser using dev-browser skill"
       ],
       "priority": 4,
-      "passes": false,
+      "passes": true,
       "notes": "Use consistent color coding: category colors for badges, red for abnormal, green for normal."
     },
     {

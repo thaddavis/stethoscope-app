@@ -64,3 +64,19 @@ Started: Thu Feb 19 20:23:46 EST 2026
   - `gap` property works in FlatList contentContainerStyle for React Native 0.81 / React 19
   - Manual browser verification not performed (no dev-browser MCP configured in this session)
 ---
+
+## 2026-02-19 - US-004
+- Implemented Listen tab with scrollable sound card list and horizontal category filter bar
+- Created src/screens/SoundDetailScreen.tsx — placeholder screen (full audio player in US-005); shows sound name and "Audio player coming soon"
+- Updated src/screens/ListenScreen.tsx — horizontal ScrollView filter bar (All/Heart/Lung/Bowel/Vascular), FlatList of SoundCard components, tapping a card navigates to SoundDetail
+- Updated src/navigation/RootNavigator.tsx — added SoundDetail: { soundId: string } to RootStackParamList and Stack.Screen for SoundDetailScreen
+- Each sound card displays: name, category badge (category color), difficulty badge (green/orange/pink), normal/abnormal indicator (green/red)
+- Tapping a category filter shows only matching sounds; "All" shows everything
+- Typecheck and lint both pass with zero errors
+- Files changed: StethoscopeApp/src/screens/ListenScreen.tsx, StethoscopeApp/src/screens/SoundDetailScreen.tsx (new), StethoscopeApp/src/navigation/RootNavigator.tsx
+- **Learnings for future iterations:**
+  - horizontal ScrollView with contentContainerStyle gap works for filter chip rows in React Native 0.81
+  - Category colors (heart/lung/bowel/vascular + their Light variants) are all defined in src/theme/colors.ts — use CATEGORY_COLORS map pattern for dynamic styling
+  - SoundDetailScreen receives soundId param; use getSoundById() from src/data/sounds to look up full Sound object
+  - Manual browser verification not performed (no dev-browser MCP configured in this session)
+---
