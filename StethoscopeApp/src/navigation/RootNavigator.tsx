@@ -2,14 +2,28 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import TabNavigator from './TabNavigator';
 import SettingsScreen from '../screens/SettingsScreen';
+import ModuleDetailScreen from '../screens/ModuleDetailScreen';
 import { Colors } from '../theme/colors';
 
 export type RootStackParamList = {
   Main: undefined;
   Settings: undefined;
+  ModuleDetail: { moduleId: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+const sharedHeaderOptions = {
+  headerStyle: {
+    backgroundColor: Colors.surface,
+  },
+  headerTitleStyle: {
+    color: Colors.text,
+    fontSize: 18,
+    fontWeight: '700' as const,
+  },
+  headerTintColor: Colors.primary,
+};
 
 export default function RootNavigator() {
   return (
@@ -22,18 +36,18 @@ export default function RootNavigator() {
       <Stack.Screen
         name="Settings"
         component={SettingsScreen}
-        options={{
-          title: 'Settings',
-          headerStyle: {
-            backgroundColor: Colors.surface,
-          },
-          headerTitleStyle: {
-            color: Colors.text,
-            fontSize: 18,
-            fontWeight: '700',
-          },
-          headerTintColor: Colors.primary,
-        }}
+        options={{ title: 'Settings', ...sharedHeaderOptions }}
+      />
+      <Stack.Screen
+        name="ModuleDetail"
+        component={ModuleDetailScreen}
+        options={({ route }) => ({
+          title: route.params.moduleId
+            .split('-')
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(' '),
+          ...sharedHeaderOptions,
+        })}
       />
     </Stack.Navigator>
   );

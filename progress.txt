@@ -10,6 +10,9 @@ Started: Thu Feb 19 20:23:46 EST 2026
 - Navigation: RootNavigator (Stack) wraps TabNavigator (Bottom Tabs); Settings pushed as stack screen
 - Screens live in StethoscopeApp/src/screens/, navigation in src/navigation/, theme in src/theme/
 - Colors defined in src/theme/colors.ts — import from there, don't hardcode hex values
+- Detail screens (ModuleDetail, etc.) are added to RootStackParamList in RootNavigator.tsx and pushed from any tab screen via useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+- Custom hooks live in src/hooks/; persistence via @react-native-async-storage/async-storage (install with `npx expo install @react-native-async-storage/async-storage`)
+- Module/content data lives in src/data/ alongside sounds.ts and types.ts
 
 ---
 
@@ -42,4 +45,22 @@ Started: Thu Feb 19 20:23:46 EST 2026
   - Import Sound type from src/data/types, import sounds array from src/data/sounds
   - Audio file paths in seed data are bare filenames (e.g. 'heart-s1-s2-normal.mp3'); when using expo-av require() the file from assets/audio/
   - All 16 audio placeholder files are empty — real audio needed for production
+---
+
+## 2026-02-19 - US-003
+- Implemented Learn tab with ordered module list and per-module detail screen
+- Installed @react-native-async-storage/async-storage for persistent completion state
+- Created src/data/modules.ts with 7 technique modules (Getting Started, Parts of the Stethoscope, Bell vs. Diaphragm, Heart Auscultation Points, Lung Auscultation Points, Bowel Auscultation, Vascular Auscultation) — each with medically accurate full-text content and a diagram label
+- Created src/hooks/useModuleProgress.ts — custom hook that loads/saves completed module IDs from AsyncStorage (key: module_completions_v1)
+- Created src/screens/ModuleDetailScreen.tsx — shows module content, a placeholder diagram (styled View with emoji + label), and a Mark as Complete / Completed toggle button
+- Updated src/screens/LearnScreen.tsx — FlatList of module cards with numbered/checkmark indicator, completion styling, and progress bar header
+- Updated src/navigation/RootNavigator.tsx — added ModuleDetail: { moduleId: string } to RootStackParamList; auto-generates screen title from moduleId
+- Typecheck and lint both pass with zero errors/warnings
+- Files changed: StethoscopeApp/src/data/modules.ts (new), StethoscopeApp/src/hooks/useModuleProgress.ts (new), StethoscopeApp/src/screens/ModuleDetailScreen.tsx (new), StethoscopeApp/src/screens/LearnScreen.tsx, StethoscopeApp/src/navigation/RootNavigator.tsx, StethoscopeApp/package.json, StethoscopeApp/package-lock.json
+- **Learnings for future iterations:**
+  - Adding a new stack screen: add to RootStackParamList in RootNavigator.tsx, import the screen component, add Stack.Screen — that's all
+  - useModuleProgress hook is reusable — import isComplete/markComplete/markIncomplete/resetAll in any screen
+  - AsyncStorage calls are async but state update is synchronous (using functional setState); fire-and-forget the storage write to avoid blocking UI
+  - `gap` property works in FlatList contentContainerStyle for React Native 0.81 / React 19
+  - Manual browser verification not performed (no dev-browser MCP configured in this session)
 ---

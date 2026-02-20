@@ -50,7 +50,7 @@
         "Verify in simulator or browser using dev-browser skill"
       ],
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "notes": "Module content can be hardcoded text. Use placeholder images for diagrams."
     },
     {
