@@ -129,3 +129,17 @@ Started: Thu Feb 19 20:23:46 EST 2026
   - Respiratory phase information (inspiratory/expiratory/both) and clearing with cough behaviour are key differentiators embedded in description
   - Bronchial breath sounds are normal over trachea/bronchi but abnormal peripherally — isNormal: true covers the normal presentation
 ---
+
+## 2026-02-19 - US-008
+- All 4 required bowel sounds already existed in seed data (Normal, Hyperactive, Hypoactive/Absent, High-Pitched Obstruction)
+- Added 1 new vascular sound: Arteriovenous Fistula Thrill (vascular-av-fistula) — the only entry missing from the 5 required vascular sounds
+- Enhanced descriptions for all 4 bowel sounds and all 5 vascular sounds to include: character description, clinical significance, associated conditions, and detailed placement guidance — matching the quality level established in US-006/007
+- Added 1 static require() entry in audioAssets.ts for vascular-av-fistula.mp3
+- Created 1 placeholder .mp3 file in assets/audio/
+- Typecheck and lint both pass with zero errors
+- Files changed: StethoscopeApp/src/data/sounds.ts, StethoscopeApp/src/data/audioAssets.ts, StethoscopeApp/assets/audio/vascular-av-fistula.mp3
+- **Learnings for future iterations:**
+  - Same content story pattern: update sounds.ts descriptions + add any missing entries + update audioAssets.ts + create placeholder .mp3 files
+  - AV fistula thrill is continuous (systolic AND diastolic) — distinguishes it from bruits which are only systolic; important clinical distinction to capture in description
+  - When acceptance criteria lists N sounds but some already exist, only add the missing ones; verify completeness by comparing existing IDs to acceptance criteria list
+---
